@@ -7,6 +7,7 @@ import { randomSeed } from './rng.js';
 import { BANDS, nextScore, nextTarget } from './score.js';
 import { loadProgress, saveProgress } from './storage.js';
 import { colOf, digitMask, friendlyCellName, maskDigits, rowOf } from './sudoku.js';
+import { setupGameSwitcher } from './switcher.js';
 
 const byId = (id) => document.getElementById(id);
 const elements = {
@@ -56,6 +57,7 @@ const HOLD_THRESHOLD_MS = 250;
 const PRESS_DRIFT_LIMIT_PX = 10;
 
 let progress = recordCompletion(loadProgress());
+let sudokuActive = false;
 let focusedCell = 0;
 let activePress = null;
 let nudge = false;
@@ -139,7 +141,7 @@ function elapsedTime() {
 }
 
 function startTimer() {
-  if (timerStartedAt === null && progress.game && !progress.game.completion && !document.hidden) {
+  if (sudokuActive && timerStartedAt === null && progress.game && !progress.game.completion && !document.hidden) {
     timerStartedAt = performance.now();
   }
 }
@@ -420,7 +422,7 @@ function dismissHint() {
 const generate = (target) => requestEngine('generate', { target, seed: randomSeed() });
 
 function prepareNextPuzzle() {
-  if (!progress.game || progress.game.completion || nextGeneration) return;
+  if (!sudokuActive || !progress.game || progress.game.completion || nextGeneration) return;
   const target = nextTarget(nextScore(progress.score, { solved: true }));
   if (progress.preGenerated?.target === target) return;
 
@@ -573,7 +575,7 @@ for (const type of ['selectstart', 'contextmenu']) {
 }
 
 document.addEventListener('keydown', (event) => {
-  if (!progress.game || progress.game.completion || elements.dialog.open) return;
+  if (!sudokuActive || !progress.game || progress.game.completion || elements.dialog.open) return;
   const { key, ctrlKey, metaKey, altKey, shiftKey, repeat } = event;
   if ((ctrlKey || metaKey) && !altKey && !shiftKey && key.toLowerCase() === 'z') {
     event.preventDefault();
@@ -669,9 +671,23 @@ setInterval(() => {
 
 navigator.serviceWorker?.register('./sw.js').catch((error) => console.warn('Service worker registration failed.', error));
 
+setupGameSwitcher((game) => {
+  sudokuActive = game === 'sudoku';
+  if (sudokuActive) {
+    startTimer();
+    renderTimer();
+    if (progress.game) prepareNextPuzzle();
+    else void loadPuzzle();
+  } else {
+    cancelPress();
+    if (timerStartedAt !== null) {
+      pauseTimer();
+      persist();
+    }
+  }
+});
+
 if (progress.game) {
-  startTimer();
   render();
   persist();
-  prepareNextPuzzle();
-} else void loadPuzzle();
+}

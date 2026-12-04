@@ -18,69 +18,97 @@
 <body>
   <main class="app">
     <header class="app-header">
-      <h1>Melissa's Sudoku</h1>
+      <div id="game-picker" class="game-picker">
+        <h1><button id="game-title" class="game-title" type="button" aria-expanded="false" aria-controls="game-options"><span id="game-title-text">Melissa's Sudoku</span> <span class="game-title-caret" aria-hidden="true">▾</span></button></h1>
+        <div id="game-options" class="game-options" aria-label="Choose a game" role="group" hidden>
+          <button id="choose-sudoku" type="button" aria-current="true">Melissa's Sudoku</button>
+          <button id="choose-murders" type="button">Melissa's Murders</button>
+        </div>
+      </div>
       <button id="timer" class="timer" type="button" aria-label="Hide timer">
         <span class="timer-icon" aria-hidden="true">⏱︎</span>
         <span id="timer-value" aria-hidden="true">0:00</span>
       </button>
+      <button id="murders-how" class="murders-how" type="button" hidden>How to play</button>
     </header>
 
-    <section class="score" aria-label="Player score">
-      <p>Score <strong id="score-value"></strong> <span aria-hidden="true">·</span> <span id="score-band"></span></p>
-      <div id="score-track" class="score-track" aria-hidden="true"></div>
-      <div id="score-labels" class="score-labels" aria-hidden="true"></div>
-    </section>
+    <div id="sudoku-screen" class="sudoku-screen">
+      <section class="score" aria-label="Player score">
+        <p>Score <strong id="score-value"></strong> <span aria-hidden="true">·</span> <span id="score-band"></span></p>
+        <div id="score-track" class="score-track" aria-hidden="true"></div>
+        <div id="score-labels" class="score-labels" aria-hidden="true"></div>
+      </section>
 
-    <noscript><p>Enable JavaScript to play Sudoku.</p></noscript>
-    <section id="loading" class="loading" hidden>
-      <span id="spinner" class="spinner" aria-hidden="true"></span>
-      <p id="loading-message" role="status"></p>
-      <button id="retry" class="primary-button" type="button" hidden>Try again</button>
-    </section>
+      <noscript><p>Enable JavaScript to play Sudoku.</p></noscript>
+      <section id="loading" class="loading" hidden>
+        <span id="spinner" class="spinner" aria-hidden="true"></span>
+        <p id="loading-message" role="status"></p>
+        <button id="retry" class="primary-button" type="button" hidden>Try again</button>
+      </section>
 
-    <section id="game" class="game" aria-label="Puzzle" hidden>
-      <div class="board-frame">
-        <div id="board" class="board" role="grid" aria-label="Sudoku board" aria-rowcount="9" aria-colcount="9"></div>
-      </div>
-
-      <div id="controls" class="controls">
-        <div class="tools" role="group" aria-label="Puzzle tools">
-          <button id="undo" class="tool" type="button"><span class="tool-icon" aria-hidden="true">↶</span>Undo</button>
-          <button id="erase" class="tool" type="button" aria-pressed="false"><span class="tool-icon" aria-hidden="true">⌫</span>Erase</button>
-          <button id="hint" class="tool" type="button" aria-controls="hint-card" aria-expanded="false"><span class="tool-icon hint-icon" aria-hidden="true"></span>Hint</button>
-          <button id="restart" class="tool" type="button"><span class="tool-icon" aria-hidden="true">⟳</span>Restart</button>
-          <button id="next" class="tool" type="button"><span class="tool-icon" aria-hidden="true">→</span>Next puzzle</button>
+      <section id="game" class="game" aria-label="Puzzle" hidden>
+        <div class="board-frame">
+          <div id="board" class="board" role="grid" aria-label="Sudoku board" aria-rowcount="9" aria-colcount="9"></div>
         </div>
 
-        <section id="hint-card" class="hint-card" aria-labelledby="hint-title" hidden>
-          <button id="hint-close" class="hint-close" type="button" aria-label="Close hint">✕</button>
-          <div class="hint-copy">
-            <div role="status" aria-atomic="true">
-              <h2 id="hint-title"></h2>
-              <p id="hint-summary"></p>
-            </div>
-            <button id="hint-more" class="hint-more" type="button" aria-controls="hint-detail" aria-expanded="false" hidden>Explain more ›</button>
-            <div id="hint-detail" class="hint-detail" role="group" aria-label="Hint explanation" tabindex="0" hidden>
-              <div id="hint-sections" hidden>
-                <h3>How to spot it</h3>
-                <p id="hint-how-to-spot"></p>
-                <h3>On this board</h3>
-                <p id="hint-on-this-board"></p>
-              </div>
-              <p id="hint-detail-fallback" hidden></p>
-            </div>
+        <div id="controls" class="controls">
+          <div class="tools" role="group" aria-label="Puzzle tools">
+            <button id="undo" class="tool" type="button"><span class="tool-icon" aria-hidden="true">↶</span>Undo</button>
+            <button id="erase" class="tool" type="button" aria-pressed="false"><span class="tool-icon" aria-hidden="true">⌫</span>Erase</button>
+            <button id="hint" class="tool" type="button" aria-controls="hint-card" aria-expanded="false"><span class="tool-icon hint-icon" aria-hidden="true"></span>Hint</button>
+            <button id="restart" class="tool" type="button"><span class="tool-icon" aria-hidden="true">⟳</span>Restart</button>
+            <button id="next" class="tool" type="button"><span class="tool-icon" aria-hidden="true">→</span>Next puzzle</button>
           </div>
+
+          <section id="hint-card" class="hint-card" aria-labelledby="hint-title" hidden>
+            <button id="hint-close" class="hint-close" type="button" aria-label="Close hint">✕</button>
+            <div class="hint-copy">
+              <div role="status" aria-atomic="true">
+                <h2 id="hint-title"></h2>
+                <p id="hint-summary"></p>
+              </div>
+              <button id="hint-more" class="hint-more" type="button" aria-controls="hint-detail" aria-expanded="false" hidden>Explain more ›</button>
+              <div id="hint-detail" class="hint-detail" role="group" aria-label="Hint explanation" tabindex="0" hidden>
+                <div id="hint-sections" hidden>
+                  <h3>How to spot it</h3>
+                  <p id="hint-how-to-spot"></p>
+                  <h3>On this board</h3>
+                  <p id="hint-on-this-board"></p>
+                </div>
+                <p id="hint-detail-fallback" hidden></p>
+              </div>
+            </div>
+          </section>
+
+          <div id="pad" class="pad" role="group" aria-label="Number pad"></div>
+          <p id="game-message" class="game-message" role="status"></p>
+        </div>
+
+        <section id="completion" class="completion" aria-labelledby="completion-title" hidden>
+          <h2 id="completion-title" tabindex="-1">Solved!</h2>
+          <p id="completion-details"></p>
+          <p id="completion-score" class="completion-score"></p>
+          <button id="completion-next" class="primary-button" type="button">Next puzzle</button>
         </section>
+      </section>
+    </div>
 
-        <div id="pad" class="pad" role="group" aria-label="Number pad"></div>
-        <p id="game-message" class="game-message" role="status"></p>
+    <section id="murders-screen" class="murders-screen" aria-label="Murder mystery case" hidden>
+      <div id="murders-board" class="murders-board" role="group" aria-label="House floor plan"></div>
+      <div class="murders-controls">
+        <div id="murders-tools" class="tools murders-tools" role="group" aria-label="Case tools">
+          <button id="murders-undo" class="tool" type="button" disabled><span class="tool-icon" aria-hidden="true">↶</span>Undo</button>
+          <button id="murders-erase" class="tool" type="button" aria-pressed="false"><span class="tool-icon" aria-hidden="true">⌫</span>Erase</button>
+          <button id="murders-restart" class="tool" type="button"><span class="tool-icon" aria-hidden="true">⟳</span>Restart</button>
+          <button id="murders-next" class="tool" type="button"><span class="tool-icon" aria-hidden="true">→</span>New case</button>
+        </div>
+        <p id="murders-status" class="murders-status" role="status"></p>
       </div>
-
-      <section id="completion" class="completion" aria-labelledby="completion-title" hidden>
-        <h2 id="completion-title" tabindex="-1">Solved!</h2>
-        <p id="completion-details"></p>
-        <p id="completion-score" class="completion-score"></p>
-        <button id="completion-next" class="primary-button" type="button">Next puzzle</button>
+      <div id="murders-people" class="murders-people" role="group" aria-label="People and clues"></div>
+      <section id="murders-completion" class="completion" aria-labelledby="murders-completion-title" hidden>
+        <h2 id="murders-completion-title" tabindex="-1">Solved!</h2>
+        <p id="murders-verdict"></p>
+        <button id="murders-completion-next" class="primary-button" type="button">New case</button>
       </section>
     </section>
 
@@ -89,6 +117,42 @@
       <div class="dialog-actions">
         <button id="confirm-cancel" class="secondary-button" type="button" autofocus>Cancel</button>
         <button id="confirm-action" class="primary-button" type="button"></button>
+      </div>
+    </dialog>
+
+    <dialog id="murders-case-dialog" aria-labelledby="murders-case-title" aria-describedby="murders-abandon murders-generation-error">
+      <h2 id="murders-case-title">New case</h2>
+      <p id="murders-abandon" class="murders-dialog-note" hidden>Your current case will be abandoned.</p>
+      <p id="murders-generation-error" class="murders-dialog-note" role="status"></p>
+      <div class="murders-difficulties" role="group" aria-label="Difficulty">
+        <button id="murders-easy" class="secondary-button" type="button">Easy <span>(4×4)</span></button>
+        <button id="murders-medium" class="secondary-button" type="button">Medium <span>(5×5)</span></button>
+        <button id="murders-hard" class="secondary-button" type="button">Hard <span>(6×6)</span></button>
+      </div>
+      <div class="dialog-actions">
+        <button id="murders-case-cancel" class="secondary-button" type="button" autofocus>Cancel</button>
+      </div>
+    </dialog>
+
+    <dialog id="murders-restart-dialog" aria-labelledby="murders-restart-title">
+      <h2 id="murders-restart-title">Start this case over?</h2>
+      <div class="dialog-actions">
+        <button id="murders-restart-cancel" class="secondary-button" type="button" autofocus>Cancel</button>
+        <button id="murders-restart-confirm" class="primary-button" type="button">Restart</button>
+      </div>
+    </dialog>
+
+    <dialog id="murders-how-dialog" aria-labelledby="murders-how-title">
+      <h2 id="murders-how-title">How to play</h2>
+      <ul class="murders-how-rules">
+        <li>Place exactly one person in every row and every column.</li>
+        <li>People can't stand on plants, bookshelves, pianos or clocks.</li>
+        <li>Use each person's clues to find their square. “Next to” means sharing an edge.</li>
+        <li>Exactly one suspect shares the victim's room. That suspect did it.</li>
+        <li>Pick a person, then tap to place them. Hold to mark ✕. On a keyboard, use Enter to place and Space to mark.</li>
+      </ul>
+      <div class="dialog-actions">
+        <button id="murders-how-close" class="primary-button" type="button" autofocus>Close</button>
       </div>
     </dialog>
   </main>

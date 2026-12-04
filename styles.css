@@ -648,3 +648,313 @@ dialog h2 {
     min-block-size: 100dvh;
   }
 }
+
+.sudoku-screen {
+  display: contents;
+}
+
+.game-picker {
+  position: relative;
+}
+
+.game-title {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-block-size: 44px;
+  border-radius: .4rem;
+  text-align: start;
+}
+
+.game-title-caret {
+  color: var(--accent);
+  font-size: .68em;
+}
+
+.game-options {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: calc(100% + .25rem);
+  inset-inline-start: 0;
+  display: grid;
+  inline-size: max-content;
+  min-inline-size: 100%;
+  padding: .25rem;
+  border: 1px solid var(--key-line);
+  border-radius: .65rem;
+  background: var(--surface);
+  box-shadow: 0 .35rem 1rem var(--shadow);
+}
+
+.game-options button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .65rem;
+  min-block-size: 44px;
+  padding-inline: .65rem;
+  border-radius: .4rem;
+  text-align: start;
+  font-size: .875rem;
+}
+
+.game-options button[aria-current="true"] {
+  background: var(--match-note);
+  font-weight: 650;
+}
+
+.game-options button[aria-current="true"]::after {
+  content: '✓';
+  color: var(--accent);
+}
+
+.murders-how {
+  flex: none;
+  min-block-size: 44px;
+  padding-inline: .2rem;
+  color: var(--accent);
+  font-size: .8125rem;
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+
+.murders-screen {
+  --floor-0: #f4e5cd;
+  --floor-1: #dbece3;
+  --floor-2: #e7def3;
+  --floor-3: #dcecf3;
+  --floor-4: #f2deda;
+  --floor-5: #e9eccc;
+  --floor-6: #e4e4de;
+  --floor-seam: #3021302e;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: .45rem;
+  min-block-size: 0;
+}
+
+@media (prefers-color-scheme: dark) {
+  .murders-screen {
+    --floor-0: #554331;
+    --floor-1: #2d493e;
+    --floor-2: #463956;
+    --floor-3: #304756;
+    --floor-4: #543b44;
+    --floor-5: #44492d;
+    --floor-6: #46444d;
+    --floor-seam: #eee1f534;
+  }
+}
+
+.murders-board {
+  display: grid;
+  grid-template: repeat(var(--house-size), minmax(0, 1fr)) / repeat(var(--house-size), minmax(0, 1fr));
+  flex: none;
+  align-self: center;
+  inline-size: min(100%, 25rem, 57dvh);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 3px solid var(--box-line);
+  border-radius: .55rem;
+  touch-action: none;
+}
+
+.murders-square {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border: solid var(--floor-seam);
+  border-width: 1px 0 0 1px;
+  background: var(--floor);
+  touch-action: none;
+}
+
+.murders-square[data-room="0"] { --floor: var(--floor-0); }
+.murders-square[data-room="1"] { --floor: var(--floor-1); }
+.murders-square[data-room="2"] { --floor: var(--floor-2); }
+.murders-square[data-room="3"] { --floor: var(--floor-3); }
+.murders-square[data-room="4"] { --floor: var(--floor-4); }
+.murders-square[data-room="5"] { --floor: var(--floor-5); }
+.murders-square[data-room="6"] { --floor: var(--floor-6); }
+
+.murders-square.room-wall-top {
+  border-block-start: 3px solid var(--box-line);
+}
+
+.murders-square.room-wall-left {
+  border-inline-start: 3px solid var(--box-line);
+}
+
+.murders-square:focus-visible {
+  outline-offset: -4px;
+  z-index: 1;
+}
+
+.murders-room-name {
+  position: absolute;
+  inset-block-start: .15rem;
+  inset-inline: .18rem;
+  text-align: start;
+  font-size: .6375rem;
+  font-weight: 700;
+  line-height: 1.02;
+}
+
+.murders-square-contents {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .12rem;
+  line-height: 1;
+}
+
+.murders-room-name:not([hidden]) + .murders-square-contents {
+  transform: translateY(.4rem);
+}
+
+.murders-object {
+  font-size: clamp(.85rem, 4.9vw, 1.3rem);
+}
+
+.murders-mark {
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.murders-token {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 1.65rem;
+  aspect-ratio: 1;
+  border: 1px solid #fff7;
+  border-radius: 50%;
+  background: var(--token-color);
+  color: var(--token-ink);
+  font-size: .8125rem;
+  font-weight: 750;
+  line-height: 1;
+}
+
+.murders-square .murders-token {
+  inline-size: clamp(1.1rem, 5.75vw, 1.6rem);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .murders-square.blocked-tap {
+    animation: shake-square .23s ease-out;
+  }
+}
+
+@keyframes shake-square {
+  25% { transform: translateX(-3px); }
+  65% { transform: translateX(3px); }
+}
+
+.murders-controls {
+  flex: none;
+}
+
+.murders-tools {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.murders-tools.solved {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.murders-status {
+  color: var(--accent);
+  text-align: center;
+  font-size: .8125rem;
+  font-weight: 650;
+}
+
+.murders-people {
+  flex: 0 1 auto;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px;
+}
+
+.murders-person {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 1rem;
+  align-items: center;
+  gap: .55rem;
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding: .27rem .55rem;
+  border: 1px solid var(--key-line);
+  border-radius: .5rem;
+  background: var(--surface);
+  text-align: start;
+}
+
+.murders-person + .murders-person {
+  margin-block-start: .25rem;
+}
+
+.murders-person[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--match-note);
+}
+
+.murders-person-copy {
+  display: grid;
+  gap: .08rem;
+  font-size: .875rem;
+  line-height: 1.2;
+}
+
+.murders-victim-label {
+  margin-inline-start: .4rem;
+  color: var(--muted);
+  font-size: .7rem;
+  font-weight: 500;
+}
+
+.murders-clues {
+  color: var(--muted);
+  font-size: .78rem;
+  line-height: 1.25;
+}
+
+.murders-placed {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.murders-difficulties {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .35rem;
+  margin-block-start: .75rem;
+}
+
+.murders-difficulties button {
+  padding-inline: .25rem;
+}
+
+.murders-difficulties span {
+  display: block;
+  font-size: .75rem;
+  font-weight: 500;
+}
+
+.murders-dialog-note:not(:empty) {
+  margin-block-start: .5rem;
+  color: var(--muted);
+  font-size: .875rem;
+}
+
+.murders-how-rules {
+  display: grid;
+  gap: .5rem;
+  margin: .75rem 0 0;
+  padding-inline-start: 1.2rem;
+  font-size: .875rem;
+}
