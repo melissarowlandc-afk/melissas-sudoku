@@ -1,5 +1,5 @@
 const CACHE_PREFIX = `melissas-sudoku:${self.registration.scope}:`;
-const CACHE_NAME = `${CACHE_PREFIX}v9`;
+const CACHE_NAME = `${CACHE_PREFIX}v10`;
 const PRECACHE = [
   "./",
   "./index.html",
@@ -12,8 +12,10 @@ const PRECACHE = [
   "./src/generator.js",
   "./src/hints.js",
   "./src/murders-app.js",
+  "./src/murders-art.js",
   "./src/murders-game.js",
   "./src/murders-generator.js",
+  "./src/murders-rating.js",
   "./src/murders-rules.js",
   "./src/murders-solver.js",
   "./src/rating.js",

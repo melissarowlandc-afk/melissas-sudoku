@@ -1,31 +1,36 @@
 import { canStand, isClue, squareMatchesClue } from './murders-rules.js';
 
+export function candidateDomains(house, people, clues) {
+  const { size, squares } = house;
+  const squareClues = people.map(() => []);
+  for (const clue of clues) {
+    if (clue.type !== 'alone' && clue.type !== 'same-room') squareClues[clue.person].push(clue);
+  }
+  const locations = [];
+  for (let cell = 0; cell < squares.length; cell++) {
+    if (canStand(house, cell)) {
+      locations.push({ cell, room: squares[cell].room, row: 1 << Math.floor(cell / size), column: 1 << (cell % size) });
+    }
+  }
+  return squareClues.map((list) => locations.filter(({ cell }) => list.every((clue) => squareMatchesClue(house, clue, cell))));
+}
+
 export function findSolutions(house, people, clues) {
-  const { size, rooms, squares } = house;
+  const { size, rooms } = house;
   if (people.length !== size || !clues.every((clue) => isClue(house, people, clue))) return [];
-  const domains = people.map(() => []);
   const alone = people.map(() => false);
   const together = people.map(() => []);
-  const squareClues = people.map(() => []);
   for (const clue of clues) {
     const { person, type, value } = clue;
     if (type === 'alone') alone[person] = true;
     else if (type === 'same-room') {
       together[person].push(value);
       together[value].push(person);
-    } else {
-      squareClues[person].push(clue);
     }
   }
   if (alone[0]) return [];
 
-  for (let cell = 0; cell < squares.length; cell++) {
-    if (!canStand(house, cell)) continue;
-    const location = { cell, room: squares[cell].room, row: 1 << Math.floor(cell / size), column: 1 << (cell % size) };
-    for (let person = 0; person < people.length; person++) {
-      if (squareClues[person].every((clue) => squareMatchesClue(house, clue, cell))) domains[person].push(location);
-    }
-  }
+  const domains = candidateDomains(house, people, clues);
   const order = people.map((_, person) => person).sort((a, b) => domains[a].length - domains[b].length);
   const placements = people.map(() => -1);
   const personRooms = people.map(() => -1);

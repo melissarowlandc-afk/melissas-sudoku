@@ -1,6 +1,12 @@
-import { createRng } from './rng.js';
+import { BOARD_SCORES, caseBand, rateCase } from './murders-rating.js';
 import { clueIsTrue, DIFFICULTIES, murdererIn, neighbors, OBJECTS, ROOMS, SUSPECTS, VICTIMS } from './murders-rules.js';
 import { countSolutions, findSolutions } from './murders-solver.js';
+import { createRng, randomSeed } from './rng.js';
+import { START_SCORE } from './score.js';
+
+const TARGET_DISTANCE = 4;
+export const GENERATION_BUDGET_MS = 45;
+const MAX_CANDIDATES = 48;
 
 const pick = (rng, values) => values[Math.floor(rng() * values.length)];
 
@@ -139,15 +145,12 @@ function findClues(rng, house, people, solution, candidates) {
   return clues.sort((a, b) => a.person - b.person);
 }
 
-export function generateCase(difficulty, seed) {
-  if (!Object.hasOwn(DIFFICULTIES, difficulty)) throw new RangeError(`Unknown difficulty: ${difficulty}`);
-  const size = DIFFICULTIES[difficulty];
-  const rng = createRng(seed);
+function makeCase(size, rng, deadline = Infinity) {
   const cells = Array.from({ length: size * size }, (_, cell) => cell);
   const adjacency = cells.map((cell) => neighbors(size, cell));
   const people = [pick(rng, VICTIMS), ...shuffled(rng, Object.keys(SUSPECTS)).slice(0, size - 1)];
 
-  for (let layout = 0; layout < 100; layout++) {
+  for (let layout = 0; layout < 100 && (layout === 0 || performance.now() < deadline); layout++) {
     const house = makeHouse(rng, size, cells, adjacency);
     if (!house) continue;
     const solution = makePlacement(rng, house);
@@ -163,8 +166,44 @@ export function generateCase(difficulty, seed) {
     if (!candidates[murderer].length) continue;
     for (let attempt = 0; attempt < 6; attempt++) {
       const clues = findClues(rng, house, people, solution, candidates);
-      if (clues) return { difficulty, house, people, clues, solution };
+      if (clues) return { house, people, clues, solution };
     }
   }
+  return null;
+}
+
+export function generateCase(difficulty, seed) {
+  // The fixed-size sampler preserves SU-008 seeds for calibration and layout checks.
+  if (!Object.hasOwn(DIFFICULTIES, difficulty)) throw new RangeError(`Unknown difficulty: ${difficulty}`);
+  const caseFile = makeCase(DIFFICULTIES[difficulty], createRng(seed));
+  if (!caseFile) throw new Error('Could not generate a unique case.');
+  return { difficulty, ...caseFile };
+}
+
+export function generateCaseNear(target, { seed, timeBudgetMs = seed === undefined ? GENERATION_BUDGET_MS : Infinity } = {}) {
+  const score = Number.isFinite(target) ? Math.max(0, Math.min(100, Math.round(target))) : START_SCORE;
+  const band = caseBand(score);
+  const sizes = Object.entries(BOARD_SCORES).filter(([, { min, max }]) => score >= min && score <= max)
+    .map(([size]) => Number(size));
+  const rng = createRng(seed ?? randomSeed());
+  // Explicit seeds get a repeatable work limit. Live play also checks the clock.
+  const deadline = performance.now() + timeBudgetMs;
+  let closest;
+  let bestDistance = Infinity;
+  for (let attempt = 0; attempt < MAX_CANDIDATES && (attempt === 0 || performance.now() < deadline); attempt++) {
+    // Finish the first candidate so an expired budget still has a playable fallback.
+    const candidate = makeCase(pick(rng, sizes), rng, closest ? deadline : Infinity);
+    if (!candidate) continue;
+    const rating = rateCase(candidate);
+    const rated = { ...candidate, rating, difficulty: rating.band.toLowerCase() };
+    // Prefer the requested band, including at boundaries where two scores can be one point apart.
+    const distance = Math.abs(rating.score - score) + (rating.band === band ? 0 : 101);
+    if (distance <= TARGET_DISTANCE) return rated;
+    if (distance < bestDistance) {
+      closest = rated;
+      bestDistance = distance;
+    }
+  }
+  if (closest) return closest;
   throw new Error('Could not generate a unique case.');
 }

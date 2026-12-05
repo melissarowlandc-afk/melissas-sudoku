@@ -94,13 +94,18 @@
     </div>
 
     <section id="murders-screen" class="murders-screen" aria-label="Murder mystery case" hidden>
+      <section class="score" aria-label="Murders score">
+        <p>Score <strong id="murders-score-value"></strong> <span aria-hidden="true">·</span> <span id="murders-score-band"></span></p>
+        <div id="murders-score-track" class="score-track" aria-hidden="true"></div>
+        <div id="murders-score-labels" class="score-labels" aria-hidden="true"></div>
+      </section>
       <div id="murders-board" class="murders-board" role="group" aria-label="House floor plan"></div>
       <div class="murders-controls">
         <div id="murders-tools" class="tools murders-tools" role="group" aria-label="Case tools">
           <button id="murders-undo" class="tool" type="button" disabled><span class="tool-icon" aria-hidden="true">↶</span>Undo</button>
           <button id="murders-erase" class="tool" type="button" aria-pressed="false"><span class="tool-icon" aria-hidden="true">⌫</span>Erase</button>
           <button id="murders-restart" class="tool" type="button"><span class="tool-icon" aria-hidden="true">⟳</span>Restart</button>
-          <button id="murders-next" class="tool" type="button"><span class="tool-icon" aria-hidden="true">→</span>New case</button>
+          <button id="murders-next" class="tool" type="button"><span class="tool-icon" aria-hidden="true">→</span>Next case</button>
         </div>
         <p id="murders-status" class="murders-status" role="status"></p>
       </div>
@@ -108,7 +113,8 @@
       <section id="murders-completion" class="completion" aria-labelledby="murders-completion-title" hidden>
         <h2 id="murders-completion-title" tabindex="-1">Solved!</h2>
         <p id="murders-verdict"></p>
-        <button id="murders-completion-next" class="primary-button" type="button">New case</button>
+        <p id="murders-completion-score" class="completion-score"></p>
+        <button id="murders-completion-next" class="primary-button" type="button">Next case</button>
       </section>
     </section>
 
@@ -120,17 +126,12 @@
       </div>
     </dialog>
 
-    <dialog id="murders-case-dialog" aria-labelledby="murders-case-title" aria-describedby="murders-abandon murders-generation-error">
-      <h2 id="murders-case-title">New case</h2>
-      <p id="murders-abandon" class="murders-dialog-note" hidden>Your current case will be abandoned.</p>
-      <p id="murders-generation-error" class="murders-dialog-note" role="status"></p>
-      <div class="murders-difficulties" role="group" aria-label="Difficulty">
-        <button id="murders-easy" class="secondary-button" type="button">Easy <span>(4×4)</span></button>
-        <button id="murders-medium" class="secondary-button" type="button">Medium <span>(5×5)</span></button>
-        <button id="murders-hard" class="secondary-button" type="button">Hard <span>(6×6)</span></button>
-      </div>
+    <dialog id="murders-case-dialog" aria-labelledby="murders-case-title" aria-describedby="murders-skip-cost">
+      <h2 id="murders-case-title">Skip this case?</h2>
+      <p id="murders-skip-cost" class="murders-dialog-note">This costs 5 points.</p>
       <div class="dialog-actions">
         <button id="murders-case-cancel" class="secondary-button" type="button" autofocus>Cancel</button>
+        <button id="murders-case-confirm" class="primary-button" type="button">Skip case</button>
       </div>
     </dialog>
 
@@ -146,10 +147,11 @@
       <h2 id="murders-how-title">How to play</h2>
       <ul class="murders-how-rules">
         <li>Place exactly one person in every row and every column.</li>
-        <li>People can't stand on plants, bookshelves, pianos or clocks.</li>
+        <li>Hatched squares are blocked. People can stand on open floors, chairs, sofas and beds.</li>
         <li>Use each person's clues to find their square. “Next to” means sharing an edge.</li>
         <li>Exactly one suspect shares the victim's room. That suspect did it.</li>
-        <li>Pick a person, then tap to place them. Hold to mark ✕. On a keyboard, use Enter to place and Space to mark.</li>
+        <li>Pick a person from the list. Tap to place · Hold for a note · Double tap for ✕</li>
+        <li>On a keyboard, use Enter to place, Space for ✕ and N for a note.</li>
       </ul>
       <div class="dialog-actions">
         <button id="murders-how-close" class="primary-button" type="button" autofocus>Close</button>

@@ -1,13 +1,13 @@
 export const DIFFICULTIES = { easy: 4, medium: 5, hard: 6 };
 
 export const OBJECTS = {
-  chair: { name: 'chair', emoji: '🪑', standable: true },
-  sofa: { name: 'sofa', emoji: '🛋️', standable: true },
-  bed: { name: 'bed', emoji: '🛏️', standable: true },
-  plant: { name: 'plant', emoji: '🪴', standable: false },
-  bookshelf: { name: 'bookshelf', emoji: '📚', standable: false },
-  piano: { name: 'piano', emoji: '🎹', standable: false },
-  clock: { name: 'clock', emoji: '🕰️', standable: false },
+  chair: { name: 'chair', standable: true },
+  sofa: { name: 'sofa', standable: true },
+  bed: { name: 'bed', standable: true },
+  plant: { name: 'plant', standable: false },
+  bookshelf: { name: 'bookshelf', standable: false },
+  piano: { name: 'piano', standable: false },
+  clock: { name: 'clock', standable: false },
 };
 
 export const SUSPECTS = {

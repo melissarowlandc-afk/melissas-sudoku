@@ -727,6 +727,8 @@ dialog h2 {
   --floor-5: #e9eccc;
   --floor-6: #e4e4de;
   --floor-seam: #3021302e;
+  --blocked-tint: #33243d57;
+  --blocked-stripe: #39243f27;
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -744,6 +746,8 @@ dialog h2 {
     --floor-5: #44492d;
     --floor-6: #46444d;
     --floor-seam: #eee1f534;
+    --blocked-tint: #100b16a0;
+    --blocked-stripe: #e8d7ff26;
   }
 }
 
@@ -778,6 +782,11 @@ dialog h2 {
 .murders-square[data-room="5"] { --floor: var(--floor-5); }
 .murders-square[data-room="6"] { --floor: var(--floor-6); }
 
+.murders-square.blocked {
+  background: repeating-linear-gradient(135deg, var(--blocked-stripe) 0 2px, transparent 2px 7px),
+    linear-gradient(var(--blocked-tint), var(--blocked-tint)), var(--floor);
+}
+
 .murders-square.room-wall-top {
   border-block-start: 3px solid var(--box-line);
 }
@@ -793,53 +802,97 @@ dialog h2 {
 
 .murders-room-name {
   position: absolute;
-  inset-block-start: .15rem;
-  inset-inline: .18rem;
+  z-index: 1;
+  inset-block-start: .1rem;
+  inset-inline-start: .1rem;
+  max-inline-size: calc(100% - .2rem);
+  padding: .055rem .13rem;
+  border-radius: .22rem;
+  background: var(--surface);
   text-align: start;
-  font-size: .6375rem;
+  font-size: .625rem;
   font-weight: 700;
-  line-height: 1.02;
+  line-height: 1.05;
+  pointer-events: none;
 }
 
 .murders-square-contents {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: .12rem;
-  line-height: 1;
-}
-
-.murders-room-name:not([hidden]) + .murders-square-contents {
-  transform: translateY(.4rem);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 }
 
 .murders-object {
-  font-size: clamp(.85rem, 4.9vw, 1.3rem);
+  position: absolute;
+  inset: 2%;
+}
+
+.murders-square:not(.blocked) .murders-object {
+  inset: 5%;
+}
+
+.murders-object svg, .murders-portrait svg, .murders-notes svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.murders-person .murders-portrait {
+  inline-size: 2.15rem;
+  aspect-ratio: 1;
+}
+
+.murders-square .murders-portrait {
+  position: absolute;
+  inset-inline: 13%;
+  inset-block-start: 9%;
+  block-size: 74%;
+  filter: drop-shadow(0 1px 2px #2015239c);
+}
+
+.murders-room-name:not([hidden]) + .murders-square-contents .murders-portrait {
+  inset-block-start: 19%;
+}
+
+.murders-square.has-notes .murders-portrait {
+  block-size: 58%;
 }
 
 .murders-mark {
-  color: var(--muted);
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-start: 52%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  inline-size: 1.45rem;
+  aspect-ratio: 1;
+  border: 1px solid var(--key-line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
   font-size: 1rem;
   font-weight: 700;
-}
-
-.murders-token {
-  display: grid;
-  flex: none;
-  place-items: center;
-  inline-size: 1.65rem;
-  aspect-ratio: 1;
-  border: 1px solid #fff7;
-  border-radius: 50%;
-  background: var(--token-color);
-  color: var(--token-ink);
-  font-size: .8125rem;
-  font-weight: 750;
   line-height: 1;
 }
 
-.murders-square .murders-token {
-  inline-size: clamp(1.1rem, 5.75vw, 1.6rem);
+.murders-square.has-notes .murders-mark {
+  inset-block-start: 37%;
+}
+
+.murders-notes {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 4%;
+  display: grid;
+  grid-template-columns: repeat(var(--note-columns), 22%);
+  justify-content: center;
+  gap: 1px;
+}
+
+.murders-notes svg {
+  aspect-ratio: 1;
+  block-size: auto;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -928,24 +981,7 @@ dialog h2 {
   font-weight: 700;
 }
 
-.murders-difficulties {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: .35rem;
-  margin-block-start: .75rem;
-}
-
-.murders-difficulties button {
-  padding-inline: .25rem;
-}
-
-.murders-difficulties span {
-  display: block;
-  font-size: .75rem;
-  font-weight: 500;
-}
-
-.murders-dialog-note:not(:empty) {
+.murders-dialog-note {
   margin-block-start: .5rem;
   color: var(--muted);
   font-size: .875rem;
