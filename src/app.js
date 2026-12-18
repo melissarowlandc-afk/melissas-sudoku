@@ -395,9 +395,13 @@ async function requestEngine(type, payload) {
   return getHint(payload);
 }
 
+function canRequestHint(game) {
+  return Boolean(game && !game.completion && !game.hint && !hintRequest);
+}
+
 async function requestHint() {
   const { game } = progress;
-  if (!game || game.completion || game.hint || hintRequest) return;
+  if (!canRequestHint(game)) return;
   const request = {};
   hintRequest = request;
   renderHint(game);
@@ -614,7 +618,10 @@ elements.timer.addEventListener('click', () => {
 });
 elements.undo.addEventListener('click', () => applyGameAction(undo));
 elements.erase.addEventListener('click', () => applyGameAction(selectErase));
-elements.hint.addEventListener('click', requestHint);
+elements.hint.addEventListener('click', () => {
+  if (!canRequestHint(progress.game)) return;
+  confirm('Get a hint? Solving with a hint lowers your score.', 'Show hint', requestHint);
+});
 elements.hintClose.addEventListener('click', dismissHint);
 elements.hintMore.addEventListener('click', () => applyGameAction(toggleHintDetail));
 elements.hintDetail.addEventListener('scroll', updateHintScrollCue, { passive: true });
